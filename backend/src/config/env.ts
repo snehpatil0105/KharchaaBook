@@ -25,6 +25,7 @@ export interface AppConfig {
     smtpRequireTls: boolean;
     smtpUsername: string;
     smtpAppPassword: string;
+    brevoApiKey?: string;
     supportEmail: string;
   };
 }
@@ -60,6 +61,13 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
       ? smtpSecureEnv === 'true'
       : smtpPort === 465;
 
+  const brevoApiKey = (
+    process.env.BREVO_API_KEY ??
+    process.env.EMAIL_API_KEY ??
+    ''
+  ).trim();
+  const defaultProvider = brevoApiKey ? 'brevo_api' : 'gmail_smtp';
+
   const base: AppConfig = {
     nodeEnv: process.env.NODE_ENV ?? 'development',
     port: intEnv('PORT', 4000),
@@ -81,13 +89,14 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     email: {
       fromAddress,
       fromName,
-      provider: (process.env.EMAIL_PROVIDER ?? 'gmail_smtp').trim(),
+      provider: (process.env.EMAIL_PROVIDER ?? defaultProvider).trim(),
       smtpHost: (process.env.SMTP_HOST ?? 'smtp.gmail.com').trim(),
       smtpPort,
       smtpSecure,
       smtpRequireTls: !smtpSecure,
       smtpUsername: smtpUser,
       smtpAppPassword: (process.env.SMTP_APP_PASSWORD ?? '').trim(),
+      brevoApiKey,
       supportEmail: (process.env.SUPPORT_EMAIL ?? fromAddress).trim(),
     },
   };

@@ -45,6 +45,7 @@ export function createApp(options?: {
   const splitBillService = new SplitBillService(database, options?.clock);
 
   const app = express();
+  app.set('trust proxy', 1);
   app.use(helmet());
   app.use(cors());
   app.use(express.json({ limit: '512kb' }));

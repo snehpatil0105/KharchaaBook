@@ -4,6 +4,9 @@
   "description": "KharchaaBook Phase 1 Authentication, Persistent Database & Official Email OTP Backend",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",

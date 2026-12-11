@@ -62,6 +62,42 @@ export class EmailService {
       this.transporter = customTransport;
       this.rawNodeMailer = null;
       this.isConfigured = Boolean(emailCfg.fromAddress);
+    } else if (emailCfg.fromAddress && emailCfg.brevoApiKey) {
+      // Cloud-friendly HTTPS transport (port 443) for hosts like Render Free Tier
+      // where outbound SMTP port 587 is blocked. Sends from verified KHARCHAABOOK_EMAIL.
+      const apiKey = emailCfg.brevoApiKey;
+      const senderName = emailCfg.fromName || 'KharchaaBook';
+      const senderEmail = emailCfg.fromAddress;
+
+      this.transporter = {
+        async sendMail(msg) {
+          const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+              Accept: 'application/json',
+              'Content-Type': 'application/json',
+              'api-key': apiKey,
+            },
+            body: JSON.stringify({
+              sender: { name: senderName, email: senderEmail },
+              to: [{ email: msg.to }],
+              subject: msg.subject,
+              htmlContent: msg.html,
+              textContent: msg.text,
+            }),
+            signal: AbortSignal.timeout(15000),
+          });
+
+          if (!response.ok) {
+            const errText = await response.text().catch(() => '');
+            throw new Error(
+              `Brevo HTTPS API status ${response.status}: ${errText.slice(0, 120)}`,
+            );
+          }
+        },
+      };
+      this.rawNodeMailer = null;
+      this.isConfigured = true;
     } else if (
       emailCfg.fromAddress &&
       emailCfg.smtpHost &&
