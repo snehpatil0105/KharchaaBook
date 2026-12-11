@@ -14,8 +14,8 @@ class FinanceRemoteDataSource {
             Dio(
               BaseOptions(
                 baseUrl: _deriveFinanceBaseUrl(),
-                connectTimeout: const Duration(seconds: 12),
-                receiveTimeout: const Duration(seconds: 15),
+                connectTimeout: const Duration(seconds: 45),
+                receiveTimeout: const Duration(seconds: 60),
                 headers: const {
                   'Content-Type': 'application/json',
                   'Accept': 'application/json',
@@ -66,8 +66,8 @@ class FinanceRemoteDataSource {
       final authDio = Dio(
         BaseOptions(
           baseUrl: ApiConfig.authBaseUrl,
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 12),
+          connectTimeout: const Duration(seconds: 45),
+          receiveTimeout: const Duration(seconds: 60),
         ),
       );
       final res = await authDio.post<Map<String, dynamic>>(
