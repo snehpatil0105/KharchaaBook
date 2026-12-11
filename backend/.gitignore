@@ -1,0 +1,20 @@
+# Environment secrets (NEVER commit .env)
+.env
+.env.*
+!.env.example
+
+# Dependencies & TypeScript build output
+node_modules/
+dist/
+
+# Local SQLite database & WAL files (contains private user data)
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+npm-debug.log*
